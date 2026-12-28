@@ -16,15 +16,27 @@
       </svg>
       <div>
         <h1>Ranking cyklu zawodów</h1>
-        <p class="lead">Wklej linki do wyników z PractiScore. Wtyczka pobierze je w Twojej przeglądarce i policzy klasyfikację cyklu osobno dla każdej dywizji.</p>
+        <p class="lead">Wybierz edycje cyklu z wyników PractiScore. Wtyczka pobierze je w Twojej przeglądarce i policzy klasyfikację osobno dla każdej dywizji.</p>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <form id="form" class="panel">
-      <label class="field" for="urls">
-        <span class="field-name">Linki do wyników, jeden w wierszu</span>
+      <div class="field">
+        <label class="field-name" for="q">Znajdź zawody po nazwie</label>
+        <div class="search">
+          <input id="q" type="search" placeholder="np. ARDEA IPSC" autocomplete="off">
+          <button id="find" type="button">Szukaj</button>
+        </div>
+        <label class="check"><input id="onlyIpsc" type="checkbox" checked> tylko zawody IPSC</label>
+        <p id="findNote" class="find-note" aria-live="polite" hidden></p>
+        <ul id="found" class="found" hidden></ul>
+      </div>
+
+      <label class="field gap" for="urls">
+        <span class="field-name">Zawody do rankingu</span>
+        <span class="field-hint">Zaznacz je na liście powyżej albo wklej linki do wyników, jeden w wierszu.</span>
         <textarea id="urls" rows="5" spellcheck="false" placeholder="https://practiscore.com/results/all/…"></textarea>
       </label>
       <div class="row">
@@ -35,7 +47,7 @@
         <button id="go" type="submit">Policz ranking</button>
       </div>
       <p id="formError" class="error" role="alert" hidden></p>
-      <p class="fine">Wyniki pobiera Twoja przeglądarka w osobnej karcie PractiScore, która po chwili sama się zamknie. Nic nie jest wysyłane na inne serwery.</p>
+      <p class="fine">Wyszukiwanie i wyniki obsługuje Twoja przeglądarka w osobnej karcie PractiScore, która po chwili sama się zamknie. Nic nie jest wysyłane na inne serwery.</p>
     </form>
 
     <section id="progress" class="progress" aria-live="polite" hidden>

@@ -14,6 +14,24 @@ test("parseUrls wyciaga uuid z linkow, bez powtorek", () => {
   assert.deepStrictEqual(R.parseUrls(t), ["a3ed5bea-2cd2-4e5e-832d-836c442992a9", "b3f08295-f8be-4f13-941d-64d57e85ebee"]);
 });
 
+test("toggleUrl dopisuje i usuwa link meczu", () => {
+  const a = "a3ed5bea-2cd2-4e5e-832d-836c442992a9", b = "b3f08295-f8be-4f13-941d-64d57e85ebee";
+  let t = R.toggleUrl("", a, true);
+  assert.strictEqual(t, "https://practiscore.com/results/all/" + a);
+  t = R.toggleUrl(t, b, true);
+  assert.deepStrictEqual(R.parseUrls(t), [a, b]);
+  t = R.toggleUrl(t, a, true);
+  assert.deepStrictEqual(R.parseUrls(t), [b, a]);
+  t = R.toggleUrl("https://practiscore.com/results/new/" + a.toUpperCase() + "\n\n" + t, a, false);
+  assert.deepStrictEqual(R.parseUrls(t), [b]);
+});
+
+test("nameMatches wymaga wszystkich slow, bez ogonkow i wielkosci liter", () => {
+  assert.ok(R.nameMatches("ARDEA IPSC LEV I pistolet/PCC edycja 4", "ardea ipsc"));
+  assert.ok(R.nameMatches("Zawody o Puchar Żuław", "zulaw"));
+  assert.ok(!R.nameMatches("2026 Area 6 Steel Challenge Championship", "ardea"));
+});
+
 test("personKey laczy rozne pisownie tej samej osoby", () => {
   assert.strictEqual(R.personKey("Michał", "ŻÓŁTOWSKI"), R.personKey("michal", "Zoltowski"));
   assert.strictEqual(R.personKey("Karol", "Przykładowy"), R.personKey("PRZYKŁADOWY", "Karol"));

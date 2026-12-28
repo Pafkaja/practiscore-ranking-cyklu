@@ -12,7 +12,7 @@ Wtyczka nie jest jeszcze w sklepach. Paczki są w [wydaniach](https://github.com
 ## Użycie
 
 1. Kliknij ikonę wtyczki na pasku narzędzi.
-2. Wklej linki do wyników, po jednym w wierszu, np. `https://practiscore.com/results/all/…`.
+2. Wpisz nazwę cyklu albo klubu, kliknij **Szukaj** i zaznacz edycje na liście. Możesz też wkleić linki do wyników, po jednym w wierszu, np. `https://practiscore.com/results/all/…`.
 3. Opcjonalnie podaj, ile najlepszych wyników zawodnika zaliczać.
 4. Kliknij **Policz ranking**. Wtyczka otworzy w tle kartę PractiScore, pobierze kolejne mecze i sama ją zamknie. Jeśli PractiScore poprosi o weryfikację przeglądarki, dokończ ją w tej karcie.
 
@@ -30,6 +30,8 @@ PractiScore nie udostępnia już publicznie plików z wynikami, a serwis stoi za
 1. Strona wtyczki (`ranking.html`) otwiera w tle kartę `practiscore.com/results/all/<uuid>`.
 2. W tej karcie pobiera definicję meczu z `POST /results/report_data/<uuid>` (zapasowo z danych osadzonych w stronie) oraz wyniki dywizji policzone przez PractiScore.
 3. Ranking liczy `ranking.js`, tabelę rysuje `view.js`.
+
+Lista zawodów pochodzi z wyszukiwarki PractiScore (indeks `postmatches` w Algolii). Klucz do niej jest krótkotrwały, więc wtyczka odczytuje go z karty `practiscore.com/search/matches` i odświeża, gdy wygaśnie.
 
 Wtyczka nie zbiera ani nie wysyła żadnych danych; wszystko zostaje w przeglądarce.
 

@@ -12,6 +12,19 @@ const Ranking = (() => {
     return out;
   }
 
+  // Dopisuje albo usuwa link meczu w polu z linkami (jeden w wierszu).
+  function toggleUrl(text, uuid, on) {
+    const rows = String(text || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const kept = rows.filter(row => !row.toLowerCase().includes(uuid));
+    if (on) kept.push("https://practiscore.com/results/all/" + uuid);
+    return kept.join("\n");
+  }
+  // Czy kazde slowo zapytania wystepuje w nazwie (bez ogonkow i wielkosci liter).
+  function nameMatches(name, query) {
+    const n = fold(name);
+    return fold(query).split(/\s+/).filter(Boolean).every(w => n.includes(w));
+  }
+
   function fold(s) {
     return String(s || "").toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/\p{M}/gu, "");
   }
@@ -153,6 +166,6 @@ const Ranking = (() => {
     return String.fromCharCode(65279) + lines.join("\r\n") + "\r\n";
   }
 
-  return { parseUrls, personKey, buildMatch, fromEmbedded, compute, toCsv, fmt };
+  return { parseUrls, toggleUrl, nameMatches, personKey, buildMatch, fromEmbedded, compute, toCsv, fmt };
 })();
 if (typeof module !== "undefined") module.exports = Ranking;

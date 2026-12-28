@@ -41,11 +41,28 @@ a { color: inherit; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 24px; margin: 28px 0; }
 .field { display: block; }
 .field-name { display: block; font-weight: 600; margin-bottom: 6px; }
-textarea, input[type="number"] {
+textarea, input[type="number"], input[type="search"] {
   width: 100%; font: inherit; color: inherit; background: #fff;
   border: 1px solid #a9b4b9; border-radius: 4px; padding: 10px 12px;
 }
 textarea { resize: vertical; min-height: 7.5rem; font-size: 0.9375rem; line-height: 1.6; }
+.gap { margin-top: 22px; }
+.field-hint { display: block; color: var(--steel); font-size: 0.875rem; margin: -2px 0 8px; }
+.search { display: flex; gap: 10px; }
+.search input { flex: 1; min-width: 0; }
+.check { display: inline-flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.9375rem; }
+.check input { width: 1.05rem; height: 1.05rem; accent-color: var(--ink); }
+.find-note { margin: 12px 0 0; color: var(--steel); font-size: 0.9375rem; }
+.find-note[data-kind="err"] { color: var(--alert); font-weight: 600; }
+.find-note[data-kind="wait-user"] { color: var(--ink); font-weight: 600; background: var(--tan-soft); padding: 8px 12px; border-radius: 4px; }
+.found { list-style: none; margin: 10px 0 0; padding: 0; max-height: 22rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; }
+.found li + li { border-top: 1px solid #e8eced; }
+.found label { display: grid; grid-template-columns: 1.4rem 6.2rem 1fr; gap: 0 10px; align-items: baseline; padding: 8px 12px; cursor: pointer; }
+.found label:hover { background: #f6f8f8; }
+.found input { width: 1.05rem; height: 1.05rem; accent-color: var(--ink); align-self: center; }
+.found .date { color: var(--steel); font-variant-numeric: tabular-nums; font-size: 0.9375rem; }
+.found .where { color: var(--steel); font-size: 0.875rem; margin-left: 8px; white-space: nowrap; }
+.found li.picked label { background: var(--tan-soft); }
 .row { display: flex; gap: 20px; align-items: flex-end; margin-top: 18px; flex-wrap: wrap; }
 .narrow { width: 17rem; max-width: 100%; }
 button {
@@ -123,6 +140,9 @@ td.sum .val { position: relative; }
   .wrap { padding: 0 14px; }
   .panel { padding: 16px; }
   .row button { width: 100%; }
+  .found label { grid-template-columns: 1.4rem 1fr; }
+  .found .date { grid-column: 2; grid-row: 2; font-size: 0.8125rem; }
+  .found .name { grid-column: 2; grid-row: 1; }
   .narrow { width: 100%; }
   th, td { padding: 8px 8px; }
   th.sum, td.sum { width: auto; }
