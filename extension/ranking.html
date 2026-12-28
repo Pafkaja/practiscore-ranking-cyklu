@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ranking cyklu zawodów PractiScore</title>
+  <link rel="stylesheet" href="ranking.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <svg class="target" viewBox="0 0 60 76" aria-hidden="true">
+        <path class="t-d" d="M18 1h24l17 17v40L42 75H18L1 58V18z"/>
+        <path class="t-c" d="M22 12h16l10 10v32L38 64H22L12 54V22z"/>
+        <rect class="t-a" x="23" y="26" width="14" height="24"/>
+      </svg>
+      <div>
+        <h1>Ranking cyklu zawodów</h1>
+        <p class="lead">Wklej linki do wyników z PractiScore. Wtyczka pobierze je w Twojej przeglądarce i policzy klasyfikację cyklu osobno dla każdej dywizji.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <form id="form" class="panel">
+      <label class="field" for="urls">
+        <span class="field-name">Linki do wyników, jeden w wierszu</span>
+        <textarea id="urls" rows="5" spellcheck="false" placeholder="https://practiscore.com/results/all/…"></textarea>
+      </label>
+      <div class="row">
+        <label class="field narrow" for="best">
+          <span class="field-name">Ile najlepszych wyników zaliczać</span>
+          <input id="best" type="number" min="1" inputmode="numeric" placeholder="wszystkie">
+        </label>
+        <button id="go" type="submit">Policz ranking</button>
+      </div>
+      <p id="formError" class="error" role="alert" hidden></p>
+      <p class="fine">Wyniki pobiera Twoja przeglądarka w osobnej karcie PractiScore, która po chwili sama się zamknie. Nic nie jest wysyłane na inne serwery.</p>
+    </form>
+
+    <section id="progress" class="progress" aria-live="polite" hidden>
+      <h2>Pobieranie wyników</h2>
+      <ol id="steps"></ol>
+    </section>
+
+    <section id="results" hidden>
+      <div class="results-head">
+        <div>
+          <h2>Klasyfikacja</h2>
+          <p id="summary" class="summary"></p>
+        </div>
+        <div class="actions">
+          <button id="csv" type="button" class="quiet">Pobierz CSV</button>
+          <button id="print" type="button" class="quiet">Drukuj lub zapisz PDF</button>
+        </div>
+      </div>
+      <ol id="editions" class="editions"></ol>
+      <details id="checks" class="checks" hidden>
+        <summary></summary>
+        <ul></ul>
+      </details>
+      <nav id="divnav" class="divnav" aria-label="Dywizje"></nav>
+      <div id="tables"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Punkty za edycję to procent wyniku zwycięzcy dywizji, tak jak pokazuje go PractiScore. Zawodnik liczy się jako ta sama osoba, gdy w każdej edycji ma to samo imię, nazwisko i dywizję.</p>
+    <p>Autor: PaFka, <a href="https://pafka.net">pafka.net</a></p>
+  </footer>
+
+  <script src="ranking.js"></script>
+  <script src="view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

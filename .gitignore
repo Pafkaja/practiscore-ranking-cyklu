@@ -1,0 +1,8 @@
+web-ext-artifacts/
+*.zip
+dist/
+.idea/
+publikacja/
+# eksporty z danymi zawodnikow
+*.cab
+*.psc
