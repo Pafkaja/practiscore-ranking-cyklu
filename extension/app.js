@@ -13,32 +13,46 @@
     if (!location.pathname.toLowerCase().includes(uuid)) return { error: "wrong_page" };
     const challenged = () => /just a moment|chwil/i.test(document.title) && !document.querySelector('meta[name="csrf-token"]');
     if (challenged() || document.querySelector("#challenge-form, #cf-challenge-running, #challenge-running")) return { error: "challenge" };
-    const peek = () => ({
-      results: typeof results !== "undefined" && Array.isArray(results) && results.length ? results : null,
-      levels: typeof levels !== "undefined" && levels ? levels : null,
-      matchDef: typeof matchDef !== "undefined" && matchDef && matchDef.match_shooters
-        && (!matchDef.match_id || String(matchDef.match_id).toLowerCase() === uuid) ? matchDef : null,
-    });
+    // Od grudnia 2026 strona trzyma dane w bloku JSON #results-runtime-config; starsza wersja miala zmienne globalne.
+    const sameMatch = d => d && d.match_shooters && (!d.match_id || String(d.match_id).toLowerCase() === uuid) ? d : null;
+    const list = r => (r && typeof r === "object" && (Array.isArray(r) ? r.length : Object.keys(r).length) ? r : null);
+    const peek = () => {
+      let cfg = null;
+      try {
+        const el = document.getElementById("results-runtime-config");
+        if (el) cfg = JSON.parse(el.textContent);
+      } catch (e) { /* blok jeszcze niepelny */ }
+      if (cfg && cfg.matchId && String(cfg.matchId).toLowerCase() !== uuid) cfg = null;
+      return {
+        results: (cfg && list(cfg.results)) || (typeof results !== "undefined" ? list(results) : null),
+        levels: typeof levels !== "undefined" && levels ? levels : null,
+        matchDef: (cfg && sameMatch(cfg.matchDefinition)) || (typeof matchDef !== "undefined" ? sameMatch(matchDef) : null),
+      };
+    };
     let g = peek();
-    for (let i = 0; i < 30 && !g.results; i++) { await new Promise(r => setTimeout(r, 500)); g = peek(); }
+    for (let i = 0; i < 30 && !(g.results && g.matchDef); i++) {
+      if (i >= 10 && (g.results || g.matchDef)) break;
+      await new Promise(r => setTimeout(r, 500));
+      g = peek();
+    }
 
-    // Definicja meczu: endpoint report_data, a gdy odmowi, to co strona ma juz w sobie.
-    let def = null, source = "", status = 0;
-    try {
-      const tok = document.querySelector('meta[name="csrf-token"]');
-      const r = await fetch("/results/report_data/" + uuid, {
-        method: "POST", credentials: "same-origin",
-        headers: { "X-CSRF-TOKEN": tok ? tok.content : "", "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
-      });
-      status = r.status;
-      if (r.ok) {
-        const j = await r.json();
-        const d = j && j.matchDefinition;
-        if (d && d.match_shooters && (!d.match_id || String(d.match_id).toLowerCase() === uuid)) { def = d; source = "report_data"; }
-      }
-    } catch (e) { /* nizej zapas */ }
-    if (!def && g.matchDef) { def = g.matchDef; source = "strona"; }
-    if (!def) return { error: status === 403 || challenged() ? "challenge" : "no_def", status };
+    // Definicja meczu: ze strony, a gdy jej tam nie ma, z endpointu report_data.
+    let def = g.matchDef, source = def ? "strona" : "", status = 0;
+    if (!def) {
+      try {
+        const tok = document.querySelector('meta[name="csrf-token"]');
+        const r = await fetch("/results/report_data/" + uuid, {
+          method: "POST", credentials: "same-origin",
+          headers: { "X-CSRF-TOKEN": tok ? tok.content : "", "X-Requested-With": "XMLHttpRequest", "Accept": "application/json" },
+        });
+        status = r.status;
+        if (r.ok) {
+          const j = await r.json();
+          if (sameMatch(j && j.matchDefinition)) { def = j.matchDefinition; source = "report_data"; }
+        }
+      } catch (e) { /* nizej blad */ }
+    }
+    if (!def) return { error: challenged() ? "challenge" : "no_def", status };
     if (!g.results) return { error: "no_results" };
 
     let idx = 0;
@@ -47,6 +61,8 @@
         if (/^match/i.test(String((lvl && lvl.name) || "").trim()) && g.results[k]) { idx = k; break; }
       }
     }
+    const level = g.results[idx];
+    if (!Array.isArray(level)) return { error: "no_results" };
     return {
       ok: true, source,
       def: {
@@ -55,7 +71,7 @@
           sh_uuid: s.sh_uuid, sh_uid: s.sh_uid, sh_fn: s.sh_fn, sh_ln: s.sh_ln, sh_dvp: s.sh_dvp, sh_dq: !!s.sh_dq, sh_del: !!s.sh_del,
         })),
       },
-      matchResults: (g.results[idx] || []).map(e => ({ shooterId: e.shooterId, division: e.division, percent: e.percent })),
+      matchResults: level.map(e => ({ shooterId: e.shooterId, division: e.division, percent: e.percent })),
     };
   }
 
