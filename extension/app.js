@@ -66,24 +66,97 @@
     if (!/(^|\.)practiscore\.com$/.test(location.hostname) || !location.pathname.startsWith("/search")) return { error: "wrong_page" };
     if (/just a moment|chwil/i.test(document.title) && !document.querySelector('meta[name="csrf-token"]')) return { error: "challenge" };
     if (document.querySelector("#challenge-form, #cf-challenge-running, #challenge-running")) return { error: "challenge" };
+    const APP = "1X6B6XDR0H";
+    const isKey = t => { try { return atob(t).includes("validUntil="); } catch (e) { return false; } };
+    // Podsluch zapytan strony do Algolii: klucz bywa w adresie albo w naglowkach.
+    const spy = (() => {
+      if (window.__rankingSpy) return window.__rankingSpy;
+      const st = window.__rankingSpy = { appId: null, key: null };
+      const seeUrl = u => {
+        try {
+          const x = new URL(String(u), location.href);
+          if (!/algolia/i.test(x.hostname)) return false;
+          const m = /^([a-z0-9]+?)(-dsn|-\d)?\.algolia/i.exec(x.hostname);
+          st.appId = x.searchParams.get("x-algolia-application-id") || (m ? m[1].toUpperCase() : st.appId);
+          const k = x.searchParams.get("x-algolia-api-key");
+          if (k) st.key = k;
+          return true;
+        } catch (e) { return false; }
+      };
+      const seeHeader = (n, v) => {
+        n = String(n).toLowerCase();
+        if (n === "x-algolia-api-key") st.key = String(v);
+        if (n === "x-algolia-application-id") st.appId = String(v);
+      };
+      const seeHeaders = h => {
+        if (!h) return;
+        if (typeof Headers !== "undefined" && h instanceof Headers) h.forEach((v, n) => seeHeader(n, v));
+        else if (Array.isArray(h)) h.forEach(p => seeHeader(p[0], p[1]));
+        else for (const n of Object.keys(h)) seeHeader(n, h[n]);
+      };
+      try {
+        const origFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            if (seeUrl(input && input.url ? input.url : input)) { seeHeaders(input && input.headers); seeHeaders(init && init.headers); }
+          } catch (e) { /* tylko podsluch */ }
+          return origFetch.apply(this, arguments);
+        };
+        const origOpen = XMLHttpRequest.prototype.open, origSet = XMLHttpRequest.prototype.setRequestHeader;
+        XMLHttpRequest.prototype.open = function (m, u) { try { this.__rankingAlg = seeUrl(u); } catch (e) { /* tylko podsluch */ } return origOpen.apply(this, arguments); };
+        XMLHttpRequest.prototype.setRequestHeader = function (n, v) { try { if (this.__rankingAlg) seeHeader(n, v); } catch (e) { /* tylko podsluch */ } return origSet.apply(this, arguments); };
+      } catch (e) { /* strona bez fetch/XHR */ }
+      return st;
+    })();
+    const fromSpy = () => (spy.key ? { appId: spy.appId || APP, key: spy.key } : null);
     const fromRequests = () => {
       const urls = performance.getEntriesByType("resource").map(e => e.name).filter(n => n.includes("algolia") && n.includes("x-algolia-api-key="));
       if (!urls.length) return null;
       const u = new URL(urls[urls.length - 1]);
-      return { appId: u.searchParams.get("x-algolia-application-id") || "1X6B6XDR0H", key: u.searchParams.get("x-algolia-api-key") };
+      return { appId: u.searchParams.get("x-algolia-application-id") || APP, key: u.searchParams.get("x-algolia-api-key") };
     };
     const fromSource = () => {
-      for (const t of document.documentElement.innerHTML.match(/[A-Za-z0-9+\/]{100,}={0,2}/g) || []) {
-        try { if (atob(t).includes("validUntil=")) return { appId: "1X6B6XDR0H", key: t }; } catch (e) { /* nie base64 */ }
-      }
+      for (const t of document.documentElement.innerHTML.match(/[A-Za-z0-9+\/]{100,}={0,2}/g) || []) if (isKey(t)) return { appId: APP, key: t };
       return null;
     };
+    const fromGlobals = () => {
+      const look = (v, depth) => {
+        if (typeof v === "string") return v.length >= 100 && v.length < 4000 && /^[A-Za-z0-9+\/]+={0,2}$/.test(v) && isKey(v) ? v : null;
+        if (!v || typeof v !== "object" || depth > 2 || v === window || v.nodeType) return null;
+        let keys; try { keys = Object.keys(v).slice(0, 200); } catch (e) { return null; }
+        for (const k of keys) { let x; try { x = v[k]; } catch (e) { continue; } const r = look(x, depth + 1); if (r) return r; }
+        return null;
+      };
+      for (const k of Object.keys(window)) { let x; try { x = window[k]; } catch (e) { continue; } const r = look(x, 0); if (r) return { appId: APP, key: r }; }
+      return null;
+    };
+    // Gdy strona sama nie pyta Algolii, wpisujemy fraze w jej pole wyszukiwania.
+    const fields = () => [...document.querySelectorAll('input[type="search"], input[type="text"], input:not([type])')].filter(i => !i.disabled && !i.readOnly && i.offsetParent !== null);
+    const poke = text => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set;
+      for (const i of fields().slice(0, 3)) {
+        try {
+          setter.call(i, text);
+          for (const ev of ["input", "keyup", "change"]) i.dispatchEvent(new Event(ev, { bubbles: true }));
+        } catch (e) { /* inne pole */ }
+      }
+    };
+    let phrase = "ipsc";
+    try { phrase = decodeURIComponent((/(?:^|&)query=([^&]*)/.exec(params) || [])[1] || "") || phrase; } catch (e) { /* zostaje domyslna */ }
     let k = null;
     for (let i = 0; i < 30 && !k; i++) {
-      k = fromRequests() || fromSource();
-      if (!k) await new Promise(r => setTimeout(r, 500));
+      k = fromSpy() || fromRequests() || fromSource() || fromGlobals();
+      if (k) break;
+      if (i === 3) poke(phrase);
+      if (i === 12) poke(phrase.slice(0, -1) || "ipsc");
+      await new Promise(r => setTimeout(r, 500));
     }
-    if (!k || !k.key) return { error: "no_key" };
+    if (!k || !k.key) {
+      return { error: "no_key", diag: "pola: " + fields().length + ", zapytania do Algolii: " +
+        performance.getEntriesByType("resource").filter(e => e.name.includes("algolia")).length +
+        ", zalogowany: " + (document.querySelector('a[href*="logout"], form[action*="logout"]') ? "tak" : "nie") +
+        ", strona: " + location.pathname + location.search + " „" + document.title.slice(0, 60) + "”" };
+    }
     let validUntil = 0;
     try { const m = /validUntil=(\d+)/.exec(atob(k.key)); if (m) validUntil = Number(m[1]); } catch (e) { /* klucz bez terminu */ }
     try {
@@ -192,7 +265,7 @@
     const tab = await chrome.tabs.create({ url: "about:blank", active: false });
     try {
       const out = await tabCall(tab.id, "https://practiscore.com/search/matches", pageSearch, [params], note, {
-        no_key: () => "Nie udało się uruchomić wyszukiwarki PractiScore. Wklej linki do wyników ręcznie.",
+        no_key: o => "Nie udało się uruchomić wyszukiwarki PractiScore. Wklej linki do wyników ręcznie." + (o.diag ? " [" + o.diag + "]" : ""),
         search_http: o => "Wyszukiwarka PractiScore odpowiedziała błędem " + o.status + ".",
         search_net: o => "Wyszukiwarka PractiScore nie odpowiada: " + o.detail,
       });

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Ranking cyklu zawodów PractiScore",
   "description": "Liczy ranking cyklu zawodów IPSC z wyników PractiScore: wklejasz linki do wyników, dostajesz klasyfikację w dywizjach.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "homepage_url": "https://pafka.net",
   "icons": {
     "128": "PaFka_ikona.png"
