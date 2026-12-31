@@ -12,15 +12,19 @@ Wtyczka do przeglądarki dla organizatorów i zawodników IPSC. Wklejasz linki d
 
 Przy pierwszym szukaniu lub liczeniu Firefox zapyta o dostęp do `practiscore.com` – zezwól, bez tego wtyczka nie pobierze wyników. Aktualizacje instalują się same.
 
-### Chrome i Edge
+### Chrome
 
-Wtyczka czeka na publikację w Chrome Web Store. Do tego czasu można ją zainstalować ręcznie:
+1. Otwórz stronę wtyczki w [Chrome Web Store](https://chromewebstore.google.com/detail/jjcebaoglnbnbpbdbeojphifppgngdnp).
+2. Kliknij **Dodaj do Chrome** i potwierdź **Dodaj rozszerzenie**.
+3. Kliknij ikonę puzzla na pasku narzędzi i przypnij wtyczkę.
 
-1. Z [najnowszego wydania](https://github.com/Pafkaja/practiscore-ranking-cyklu/releases/latest) pobierz `practiscore_ranking_cyklu-<wersja>-chrome.zip` i rozpakuj.
-2. Otwórz `chrome://extensions` (w Edge `edge://extensions`) i włącz **Tryb dewelopera**.
-3. Kliknij **Załaduj rozpakowane** i wskaż rozpakowany katalog.
+### Edge
 
-Tak zainstalowana wtyczka nie aktualizuje się sama – po nowym wydaniu trzeba powtórzyć te kroki.
+Edge instaluje wtyczki z Chrome Web Store. Otwórz [stronę wtyczki](https://chromewebstore.google.com/detail/jjcebaoglnbnbpbdbeojphifppgngdnp), na pasku u góry kliknij **Zezwalaj na rozszerzenia z innych sklepów**, a potem **Pobierz** i **Dodaj rozszerzenie**.
+
+### Instalacja ręczna
+
+Paczki każdej wersji są w [wydaniach](https://github.com/Pafkaja/practiscore-ranking-cyklu/releases). W Chrome i Edge: rozpakuj `practiscore_ranking_cyklu-<wersja>-chrome.zip`, otwórz `chrome://extensions` (w Edge `edge://extensions`), włącz **Tryb dewelopera**, kliknij **Załaduj rozpakowane** i wskaż rozpakowany katalog. Tak zainstalowana wtyczka nie aktualizuje się sama.
 
 ## Użycie
 
